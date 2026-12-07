@@ -111,6 +111,13 @@ Describe 'Get-PackagePlan' {
         $plan.InstalledVia | Should -Be @('winget', 'scoop', $null)
     }
 
+    It 'treats an alternate winget ID (the Store PowerShell) as installed and targets that ID' {
+        $packages = @(@{ Name = 'PowerShell 7'; Group = 'core'; Winget = 'Microsoft.PowerShell'; WingetAlt = '9MZ1SNWT0N5D' })
+        $plan = Get-PackagePlan -Packages $packages -Groups 'core' -InstalledWinget @('9MZ1SNWT0N5D')
+        $plan.Installed | Should -BeTrue
+        $plan.Winget | Should -Be '9MZ1SNWT0N5D'
+    }
+
     It 'does no detection with -SkipDetection (elevated runs may be another account)' {
         Mock Test-ScoopPackageInstalled { throw 'should not detect' }
         $plan = Get-PackagePlan -Packages @(@{ Name = 'Git'; Group = 'core'; Winget = 'Git.Git'; Scoop = 'git' }) -Groups 'core' -SkipDetection

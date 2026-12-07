@@ -98,13 +98,17 @@ function Get-PackagePlan {
     foreach ($package in $Packages) {
         if ($package.Group -notin $Groups) { continue }
         $via = $null
+        $wingetId = $package.Winget
         if (-not $SkipDetection) {
-            if ($package.Winget -and $package.Winget -in $InstalledWinget) { $via = 'winget' }
+            # WingetAlt: other IDs for the same app (e.g. the Store build the root install.ps1 installs), which
+            # winget doesn't treat as the main ID; installing the main ID over a running copy fails.
+            $installedId = @($package.Winget) + @($package.WingetAlt) | Where-Object { $_ -and $_ -in $InstalledWinget } | Select-Object -First 1
+            if ($installedId) { $via = 'winget'; $wingetId = $installedId }
             elseif ($package.Scoop -and (Test-ScoopPackageInstalled -Name $package.Scoop)) { $via = 'scoop' }
         }
         [pscustomobject]@{
             Name = $package.Name; Group = $package.Group
-            Winget = $package.Winget; Scoop = $package.Scoop; Choco = $package.Choco
+            Winget = $wingetId; Scoop = $package.Scoop; Choco = $package.Choco
             Installed = [bool] $via; InstalledVia = $via
         }
     }
