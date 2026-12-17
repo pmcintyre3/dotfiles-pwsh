@@ -97,6 +97,7 @@ Typical settings:
     - `Elevation`: `Never` (no machine-wide changes), `Prompt` (only via `dot -Elevated`),
       `Auto` (also inline when dot already runs elevated).
   - `powershell\profile.local.ps1`: `$env:ProjectHome`, `$ProjectPaths` overrides
+  - `standalone\standalone.local.ps1`: outputs the `standalone\` program folders this machine skips (e.g. `'twg'`)
 - **Copied files and drift.** Files that can't be linked without admin (Windows Terminal settings) are
   copied. Bootstrap remembers what it copied (`.state\`, gitignored): if only the repo changed it
   refreshes the copy; if the live file was edited (e.g. in Terminal's Settings UI) it asks, offering
@@ -130,6 +131,7 @@ dot -e          # open ~\.dotfiles in VS Code
 | `packages` | Curated apps and tools (`packages.psd1`): per-user winget first, Scoop fallback, machine-wide only via `dot -Elevated`; groups chosen per machine, plus per-machine additions/exclusions in `packages.local.psd1` |
 | `vscode` | Installs missing extensions from `extensions.txt`; `keybindings.json` (copied, with drift check; skipped if VS Code isn't installed). Settings Sync owns settings |
 | `windows` | Explorer and theme defaults, no group-by-date in Downloads (HKCU) every run; long paths and Developer Mode (HKLM) via `dot -Elevated` |
+| `standalone` | Programs with no winget or Scoop package, installed from the publisher. Each program is `standalone\<program>\install.ps1`, run by `standalone\install.ps1` (one failure doesn't stop the rest). Currently `twg` (Atlassian Teamwork Graph CLI): the signed per-user MSI, no admin; sign-in stays manual (`twg setup`, then `twg doctor`), and `dot -Upgrade` runs `twg upgrade`. Skip a program with its folder name in `standalone\standalone.local.ps1`, or the whole topic with `ExcludeTopics = @('standalone')` |
 | `ai` | Claude Code: merges managed keys from `ai/claude/settings.json` (plugins, theme, notifications) into `~/.claude/settings.json`. Managed keys always win (a plugin turned off in Claude Code is turned back on; set it to `false` in the repo instead); every other key Claude Code writes is kept. Links `ai/claude/CLAUDE.md` once it exists. Never touches credentials, `~/.claude.json`, plugins, memory, or synced skills. Exclude it on work machines with `ExcludeTopics = @('ai')` |
 
 ## Commands
