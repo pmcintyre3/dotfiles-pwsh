@@ -82,6 +82,36 @@ Describe 'Get-RepoSubdir' {
         Test-Path "$work\B\mine.txt" | Should -BeTrue
     }
 
+    It 'refuses, changing nothing, when a file sits where the folder would go' {
+        'precious' | Set-Content "$work\B"
+        { Get-RepoSubdir $url B . } | Should -Throw '*Nothing was copied*existing file*'
+        Get-Content "$work\B" | Should -Be 'precious'
+    }
+
+    It 'refuses, changing nothing, when a nested file and folder would collide' {
+        $null = New-Item -ItemType Directory -Path "$work\B"
+        'precious' | Set-Content "$work\B\sub"
+        { Get-RepoSubdir $url B . } | Should -Throw '*\B\sub (existing file)*'
+        Get-Content "$work\B\sub" | Should -Be 'precious'
+        Test-Path "$work\B\C.txt" | Should -BeFalse
+    }
+
+    It 'reads a local repo given as a relative path (<_>)' -ForEach @('./repo', '.\repo', '../here/repo') {
+        # Runs from $work\here, with the repo at $work\here\repo; the download lands in $work\out.
+        $null = New-Item -ItemType Directory -Path "$work\here", "$work\out"
+        Copy-Item -LiteralPath $source -Destination "$work\here\repo" -Recurse
+        Push-Location "$work\here"
+        try {
+            $out = Get-RepoSubdir $_ B ..\out 2>&1
+            Test-Path "$work\out\B\C.txt" | Should -BeTrue
+            "$out" | Should -Not -BeLike '*filtering not recognized*'
+        }
+        finally {
+            Pop-Location
+            Remove-Item -LiteralPath "$work\here\repo" -Recurse -Force
+        }
+    }
+
     It 'creates a missing nested destination with -Force' {
         Get-RepoSubdir $url B .\x\y\z -Force | Out-Null
         Test-Path "$work\x\y\z\B\C.txt" | Should -BeTrue
