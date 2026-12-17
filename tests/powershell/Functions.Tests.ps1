@@ -13,6 +13,8 @@ BeforeDiscovery {
         'Set-GitBranchToLastestDetachedHead', 'Merge-GitBranchWithLatestFromOrigin'
         'Get-ReferencesForAllGitBranches', 'Get-LatestFromGitBranch', 'Get-GitRepositoryName'
         'Get-CurrentlyInGitRepository', 'Get-GitDefaultBranchName', 'Get-GitCurrentBranchName', 'Remove-LocalMergedBranches'
+        # git/functions/repo-subdir.ps1
+        'Get-RepoSubdir', 'grs'
         'gti', 'glsb', 'gfix', 'gmg', 'grb', 'grebase', 'grepo', 'gfco', 'gfmo'
     )
 }
