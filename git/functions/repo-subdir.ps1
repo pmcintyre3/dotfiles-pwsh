@@ -130,8 +130,10 @@ function Get-RepoSubdir {
             if ($conflicts) { throw "Nothing was copied: these would replace an item of the other kind:`n  $($conflicts -join "`n  ")" }
         }
 
-        if ($topMissing) { New-Item -ItemType Directory -Path $destFull -Force -WhatIf:$false -Confirm:$false | Out-Null }
-        Copy-Item -LiteralPath $src -Destination $destFull -Recurse -Force -WhatIf:$false -Confirm:$false
+        if ($topMissing) { New-Item -ItemType Directory -Path $destFull -Force -ErrorAction Stop -WhatIf:$false -Confirm:$false | Out-Null }
+        # -ErrorAction Stop: a locked or read-only file must fail the call, not be reported as success.
+        try   { Copy-Item -LiteralPath $src -Destination $destFull -Recurse -Force -ErrorAction Stop -WhatIf:$false -Confirm:$false }
+        catch { throw "Copy to '$target' failed; it may be partly updated. $($_.Exception.Message)" }
         Get-Item -LiteralPath $target
     }
     finally {

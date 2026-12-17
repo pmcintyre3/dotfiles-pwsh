@@ -112,6 +112,15 @@ Describe 'Get-RepoSubdir' {
         }
     }
 
+    It 'throws, instead of reporting success, when a destination file is locked' {
+        $null = New-Item -ItemType Directory -Path "$work\B"
+        'old' | Set-Content "$work\B\C.txt"
+        $lock = [IO.File]::Open("$work\B\C.txt", 'Open', 'Read', 'None')
+        try   { { Get-RepoSubdir $url B . } | Should -Throw '*Copy to*failed; it may be partly updated*' }
+        finally { $lock.Dispose() }
+        Get-Content "$work\B\C.txt" | Should -Be 'old'
+    }
+
     It 'creates a missing nested destination with -Force' {
         Get-RepoSubdir $url B .\x\y\z -Force | Out-Null
         Test-Path "$work\x\y\z\B\C.txt" | Should -BeTrue
