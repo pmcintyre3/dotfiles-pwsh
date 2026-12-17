@@ -9,3 +9,4 @@ Set-Alias -Name grebase -Value Invoke-GitRebaseFromOrigin
 Set-Alias -Name grepo   -Value Get-GitRepositoryName
 Set-Alias -Name gfco    -Value Set-GitBranchToLastestDetachedHead
 Set-Alias -Name gfmo  	-Value Merge-GitBranchWithLatestFromOrigin
+Set-Alias -Name grs     -Value Get-RepoSubdir
