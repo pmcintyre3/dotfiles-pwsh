@@ -12,6 +12,9 @@ Windows / PowerShell 7 dotfiles, organized like haacked/dotfiles (topic folders)
 - A topic is any top-level folder except `script`, `lib`, `bin`, `tests`, and dot-folders. Topics opt in
   only through well-known files: `install.ps1`, `local.ps1`, `links.psd1`, `env.ps1`, `path.ps1`,
   `functions/*.ps1`, `aliases.ps1`, `completion.ps1`.
+- Programs with no winget/Scoop package go in `standalone/<program>/install.ps1` (same installer rules; `-Upgrade`
+  optional). `standalone/install.ps1` runs them and skips names output by the gitignored `standalone.local.ps1`.
+  Only top-level folders are topics, so nested programs get no `path.ps1`/`functions` loading.
 - `local.ps1` (optional, per topic) creates that topic's machine-local files and runs before linking,
   with `-TokenMap`; topics without it get generic `*.template` copying. It must never overwrite.
 - Link entries may set `RequireParent = $true` (skip when the app isn't installed). Copy links record

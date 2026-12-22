@@ -1,0 +1,7 @@
+# Programs under standalone\ that this machine skips. Not committed (see .gitignore).
+# Created from standalone.local.ps1.template by script/bootstrap.ps1.
+# Output one folder name per program to skip, e.g. 'twg' skips standalone\twg. This is a script, so a
+# machine can decide conditionally (e.g. only skip when $env:COMPUTERNAME -eq 'WORK-LAPTOP').
+@(
+    # 'twg'
+)
